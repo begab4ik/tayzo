@@ -97,7 +97,7 @@ a{color:var(--gold2);text-decoration:none}
 .pm{display:flex;align-items:center;gap:14px;width:100%;background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:8px;text-align:left;transition:transform .15s var(--ease),border-color .2s}
 .pm:active{transform:scale(.98);border-color:var(--gold)}
 .pm .lg{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font:800 13px Unbounded,sans-serif;color:#fff;flex:none}
-.pm .lg{position:relative;overflow:hidden}.pm .lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}.pm .lg.bal{background:linear-gradient(150deg,#34d399,#059669)}.pm .lg svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;color:#fff}
+.pm .lg{position:relative;overflow:hidden}.pm .lg.brand{width:72px}.pm .lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:9px 8px;box-sizing:border-box}.pm .lg.bal{background:linear-gradient(150deg,#34d399,#059669)}.pm .lg svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;color:#fff}
 .pm.off{opacity:.45}.pm.off:active{transform:none;border-color:var(--line)}
 .ps{max-height:86vh;overflow-y:auto}
 .pm b{font-size:16px;display:block}.pm span{font-size:12px;color:var(--ink2);font-weight:600}
@@ -1151,7 +1151,7 @@ function openPs(mode){$('#ps-pick').classList.toggle('hidden',mode!=='pick');$('
 function closePs(){$('#ps-bg').classList.remove('show');$('#ps').classList.remove('show');}
 function openPay(url){try{tg?tg.openLink(url):window.open(url);}catch(e){window.open(url);}}
 const PM_ALL=[['click','Click','#00a7ff','Click'],['payme','Payme','#33cccc','Pay']];
-function pmLogo(m,col,lg){return `<span class="lg" style="background:${col}">${lg}<img src="pm/${m}.svg" alt="" onerror="if(!this.dataset.p){this.dataset.p=1;this.src='pm/${m}.png';}else this.remove();"></span>`;}
+function pmLogo(m,col,lg){return `<span class="lg brand" style="background:${col}">${lg}<img src="pm/${m}.png" alt="" onerror="this.parentNode.classList.remove('brand');this.remove();"></span>`;}
 function placeOrder(payload,price,onDone){
   const bal=S.me.user.balance, ms=payMethods(), enough=bal>=price;
   const need=enough?price:Math.max(price-bal,1000);
