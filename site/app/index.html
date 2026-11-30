@@ -97,7 +97,7 @@ a{color:var(--gold2);text-decoration:none}
 .pm{display:flex;align-items:center;gap:14px;width:100%;background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:8px;text-align:left;transition:transform .15s var(--ease),border-color .2s}
 .pm:active{transform:scale(.98);border-color:var(--gold)}
 .pm .lg{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font:800 13px Unbounded,sans-serif;color:#fff;flex:none}
-.pm .lg.bal{background:linear-gradient(150deg,#34d399,#059669)}.pm .lg svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;color:#fff}
+.pm .lg{position:relative;overflow:hidden}.pm .lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}.pm .lg.bal{background:linear-gradient(150deg,#34d399,#059669)}.pm .lg svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;color:#fff}
 .pm.off{opacity:.45}.pm.off:active{transform:none;border-color:var(--line)}
 .ps{max-height:86vh;overflow-y:auto}
 .pm b{font-size:16px;display:block}.pm span{font-size:12px;color:var(--ink2);font-weight:600}
@@ -1150,14 +1150,15 @@ let payCtx=null;
 function openPs(mode){$('#ps-pick').classList.toggle('hidden',mode!=='pick');$('#ps-wait').classList.toggle('hidden',mode!=='wait');$('#ps-bg').classList.add('show');$('#ps').classList.add('show');}
 function closePs(){$('#ps-bg').classList.remove('show');$('#ps').classList.remove('show');}
 function openPay(url){try{tg?tg.openLink(url):window.open(url);}catch(e){window.open(url);}}
-const PM_ALL=[['click','Click','#00a7ff','Click'],['payme','Payme','#33cccc','Pay'],['uzum','Uzum Bank','#7000ff','U'],['paynet','Paynet','#2bb673','P']];
+const PM_ALL=[['click','Click','#00a7ff','Click'],['payme','Payme','#33cccc','Pay']];
+function pmLogo(m,col,lg){return `<span class="lg" style="background:${col}">${lg}<img src="pm/${m}.svg" alt="" onerror="if(!this.dataset.p){this.dataset.p=1;this.src='pm/${m}.png';}else this.remove();"></span>`;}
 function placeOrder(payload,price,onDone){
   const bal=S.me.user.balance, ms=payMethods(), enough=bal>=price;
   const need=enough?price:Math.max(price-bal,1000);
   $('#ps-sum').textContent=(!enough&&bal>0)?t('pay_bal_used',{p:fmt(need),b:fmt(bal)}):t('pay_need',{p:fmt(price)});
   let h='';
   if(bal>0||enough)h+=`<button class="pm${enough?'':' off'}" data-m="balance" ${enough?'':'disabled'}><span class="lg bal"><svg viewBox="0 0 24 24"><use href="#i-card"/></svg></span><div><b>${t('pm_balance')}</b><span>${enough?t('pm_balance_p',{b:fmt(bal)}):t('pm_balance_low',{b:fmt(bal)})}</span></div><div class="p">${enough?fmt(price):''}</div></button>`;
-  h+=PM_ALL.map(([m,name,col,lg])=>{const on=ms.includes(m);return `<button class="pm${on?'':' off'}" data-m="${m}" ${on?'':'disabled'}><span class="lg" style="background:${col}">${lg}</span><div><b>${name}</b><span>${on?t('pm_card_p',{n:name}):t('pm_soon')}</span></div><div class="p">${on?fmt(need):''}</div></button>`;}).join('');
+  h+=PM_ALL.map(([m,name,col,lg])=>{const on=ms.includes(m);return `<button class="pm${on?'':' off'}" data-m="${m}" ${on?'':'disabled'}>${pmLogo(m,col,lg)}<div><b>${name}</b><span>${on?t('pm_card_p',{n:name}):t('pm_soon')}</span></div><div class="p">${on?fmt(need):''}</div></button>`;}).join('');
   $('#ps-list').innerHTML=h;
   payCtx={payload,onDone};openPs('pick');
 }
@@ -1222,7 +1223,7 @@ function renderTopup(){
 function doTopup(){
   const ms=payMethods();
   $('#ps-sum').textContent=t('pay_need',{p:fmt(topupAmt)});
-  $('#ps-list').innerHTML=PM_ALL.map(([m,name,col,lg])=>{const on=ms.includes(m);return `<button class="pm${on?'':' off'}" data-m="${m}" ${on?'':'disabled'}><span class="lg" style="background:${col}">${lg}</span><div><b>${name}</b><span>${on?t('pm_card_p',{n:name}):t('pm_soon')}</span></div><div class="p">${on?fmt(topupAmt):''}</div></button>`;}).join('');
+  $('#ps-list').innerHTML=PM_ALL.map(([m,name,col,lg])=>{const on=ms.includes(m);return `<button class="pm${on?'':' off'}" data-m="${m}" ${on?'':'disabled'}>${pmLogo(m,col,lg)}<div><b>${name}</b><span>${on?t('pm_card_p',{n:name}):t('pm_soon')}</span></div><div class="p">${on?fmt(topupAmt):''}</div></button>`;}).join('');
   payCtx={topup:true};openPs('pick');
 }
 async function sendTopup(method){

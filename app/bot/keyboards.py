@@ -86,7 +86,7 @@ def pay_kb(lang: str, url: str, payment_id: int, method: str = "click") -> Inlin
     return b.as_markup()
 
 
-PAY_METHODS_ALL = [("click", "Click"), ("payme", "Payme"), ("uzum", "Uzum Bank"), ("paynet", "Paynet")]
+PAY_METHODS_ALL = [("click", "Click"), ("payme", "Payme")]
 
 
 def pay_method_kb(lang: str, amount: int, methods: list[str]) -> InlineKeyboardMarkup:
